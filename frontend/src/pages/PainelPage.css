@@ -1,0 +1,75 @@
+.painel {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.painel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 2px solid var(--line);
+}
+
+.painel__brand {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.painel__lab {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+.painel__warning {
+  margin: 0;
+  padding: 0.6rem 1.5rem;
+  background: var(--warning-bg);
+  border-bottom: 2px solid color-mix(in srgb, var(--warning-bg) 70%, var(--ink));
+  font-weight: 700;
+  text-align: center;
+}
+
+.painel__main {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  padding: 2rem 1.5rem;
+}
+
+/* TV na horizontal: senha atual à esquerda, últimas chamadas à direita. */
+.painel__board {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem;
+  width: min(100%, 90rem);
+  margin-inline: auto;
+}
+
+@media (max-width: 56rem) {
+  .painel__board {
+    grid-template-columns: 1fr;
+  }
+}
+
+.painel__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding: 0.75rem 1.5rem 1rem;
+  border-top: 2px solid var(--line);
+}
+
+.painel__note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}

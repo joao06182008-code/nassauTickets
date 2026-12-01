@@ -1,0 +1,32 @@
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.sound-toggle svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+/* Desligado, o botão chama mais atenção: é o primeiro toque ao ligar a TV. */
+.sound-toggle:not(.sound-toggle--on) {
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.sound-toggle:active {
+  transform: scale(0.97);
+}
