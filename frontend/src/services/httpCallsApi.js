@@ -17,19 +17,43 @@ async function request(path, options = {}) {
   }
 }
 
+// Normaliza o objeto de chamada para aceitar tanto o contrato em inglês
+// quanto possíveis chaves em português vindas do backend MySQL/Express.
+function normalizeCall(raw) {
+  if (!raw) return null;
+
+  const status = raw.status ?? raw.estado;
+  const attempt = raw.attempt ?? raw.tentativa ?? raw.chamadas;
+
+  return {
+    id: raw.id,
+    number: raw.number ?? raw.codigo ?? raw.numero,
+    type: raw.type ?? raw.tipo ?? raw.tipo_codigo,
+    desk: raw.desk ?? raw.guiche ?? raw.guiche_numero,
+    calledAt: raw.calledAt ?? raw.chamadoEm ?? raw.chamado_em,
+    status,
+    isRecall: Boolean(
+      raw.isRecall ?? raw.recall ?? (status === 'CHAMADA_NOVAMENTE') ?? (attempt >= 2)
+    ),
+  };
+}
+
 // GET /api/calls?limit=5
 // 200 -> {
-//   "current": { "id": 42, "number": "261130-SG004", "type": "SG", "desk": 2, "calledAt": "2026-11-30T17:32:10.000Z" },
+//   "current": { "id": 42, "number": "261130-SG004", "type": "SG", "desk": 2, "calledAt": "2026-11-30T17:32:10.000Z", "isRecall": false },
 //   "history": [ ...as chamadas anteriores, da mais nova para a mais antiga ]
 // }
 // "current" é null quando ainda não houve chamada no dia.
-// Uma rechamada (o atendente chama a mesma senha de novo) vem com um "id" novo.
+// Uma rechamada ("Chamar Novamente") traz isRecall: true ou status: 'CHAMADA_NOVAMENTE'.
 // 5xx -> backend ou banco indisponível
 export async function getCalls(limit) {
   const response = await request(`/calls?limit=${limit}`);
   if (!response.ok) throw new ApiError('UNAVAILABLE');
 
-  const { current = null, history = [] } = await response.json();
+  const payload = await response.json();
+  const data = payload?.dados ?? payload ?? {};
+  const current = normalizeCall(data.current ?? null);
+  const history = Array.isArray(data.history) ? data.history.map(normalizeCall).filter(Boolean) : [];
   return { current, history };
 }
 

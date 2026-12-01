@@ -75,12 +75,20 @@ function save(state) {
 }
 
 // Registra uma chamada nova (ou uma rechamada da senha atual) no estado.
+// Conforme a regra de negócio, uma senha é chamada no máximo duas vezes
+// (CHAMADA -> CHAMADA_NOVAMENTE -> NÃO_COMPARECEU).
 function addCall(state, date, recall) {
   const current = state.calls[0];
   let call;
 
-  if (recall && current) {
-    call = { ...current, id: state.nextId, calledAt: date.toISOString() };
+  if (recall && current && !current.isRecall) {
+    call = {
+      ...current,
+      id: state.nextId,
+      calledAt: date.toISOString(),
+      status: 'CHAMADA_NOVAMENTE',
+      isRecall: true,
+    };
   } else {
     const type = pickType();
     state.counters[type] += 1;
@@ -90,6 +98,8 @@ function addCall(state, date, recall) {
       type,
       desk: pickDesk(),
       calledAt: date.toISOString(),
+      status: 'CHAMADA',
+      isRecall: false,
     };
   }
 
@@ -98,9 +108,9 @@ function addCall(state, date, recall) {
   state.calls = [call, ...state.calls].slice(0, KEEP_CALLS);
 }
 
-// Na primeira vez do dia, já deixa algumas senhas chamadas para o painel não abrir vazio.
+// Na primeira vez do dia, já deixa 5 chamadas para o painel abrir preenchido.
 function seed(state, now) {
-  for (let minutesAgo = 12; minutesAgo > 0; minutesAgo -= 3) {
+  for (let minutesAgo = 15; minutesAgo > 0; minutesAgo -= 3) {
     addCall(state, new Date(now.getTime() - minutesAgo * 60000), false);
   }
   // A próxima chamada "de verdade" conta a partir de agora.
@@ -121,7 +131,8 @@ export async function getCalls(limit) {
   if (state.calls.length === 0) {
     seed(state, now);
   } else if (now.getTime() - state.lastCallAt >= interval) {
-    addCall(state, now, mode === 'rechamada' && Math.random() < 0.4);
+    const recallChance = mode === 'rechamada' ? 0.55 : 0.2;
+    addCall(state, now, Math.random() < recallChance);
   }
   save(state);
 

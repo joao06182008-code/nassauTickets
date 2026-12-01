@@ -24,7 +24,7 @@ function getView(service, status) {
   return 'idle';
 }
 
-export default function TotemPage() {
+export default function TotemPage({ onNavigate }) {
   const [service, setService] = useState('open');
   const [status, setStatus] = useState('idle');
   const [ticket, setTicket] = useState(null);
@@ -96,11 +96,19 @@ export default function TotemPage() {
     }
   }
 
+  function handleHomeClick(event) {
+    if (!onNavigate) return;
+    event.preventDefault();
+    onNavigate('/');
+  }
+
   return (
     <div className="totem">
       <header className="totem__header">
         <div>
-          <p className="totem__brand">nassauTickets</p>
+          <a href="/" className="totem__brand-link" onClick={handleHomeClick}>
+            nassauTickets
+          </a>
           <p className="totem__lab">Laboratório de Análises Clínicas</p>
         </div>
         <p className="totem__hours">

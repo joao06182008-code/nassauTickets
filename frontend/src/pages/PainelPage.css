@@ -14,10 +14,18 @@
   border-bottom: 2px solid var(--line);
 }
 
-.painel__brand {
+.painel__brand,
+.painel__brand-link {
+  display: inline-block;
   margin: 0;
+  color: inherit;
   font-size: 1.3rem;
   font-weight: 700;
+  text-decoration: none;
+}
+
+.painel__brand-link:hover {
+  text-decoration: underline;
 }
 
 .painel__lab {

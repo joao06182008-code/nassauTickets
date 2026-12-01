@@ -6,7 +6,7 @@ import StatusMessage from '../components/StatusMessage.jsx';
 import useCalls from '../hooks/useCalls.js';
 import useAnnouncer from '../hooks/useAnnouncer.js';
 import { OPENING_HOUR, CLOSING_HOUR, getTicketType } from '../constants/ticketTypes.js';
-import { formatDesk, splitTicketNumber } from '../utils/formatters.js';
+import { getCallKey, spokenCall } from '../utils/formatters.js';
 import './PainelPage.css';
 
 // O painel mostra uma "visão" por vez, escolhida a partir de três informações:
@@ -22,18 +22,26 @@ function getView(connection, service, current) {
   return 'board';
 }
 
-export default function PainelPage() {
+export default function PainelPage({ onNavigate }) {
   const { connection, service, current, history } = useCalls();
   const { soundOn, toggleSound } = useAnnouncer(current, connection !== 'connecting');
 
   const view = getView(connection, service, current);
   const staleData = view === 'board' && connection === 'offline';
 
+  function handleHomeClick(event) {
+    if (!onNavigate) return;
+    event.preventDefault();
+    onNavigate('/');
+  }
+
   return (
     <div className="painel">
       <header className="painel__header">
         <div>
-          <p className="painel__brand">nassauTickets</p>
+          <a href="/" className="painel__brand-link" onClick={handleHomeClick}>
+            nassauTickets
+          </a>
           <p className="painel__lab">Laboratório de Análises Clínicas</p>
         </div>
         <Clock />
@@ -50,7 +58,7 @@ export default function PainelPage() {
           <div className="painel__board">
             <h1 className="sr-only">Painel de chamadas</h1>
             <CurrentCall
-              key={current.id}
+              key={getCallKey(current)}
               call={current}
               label={getTicketType(current.type)?.label ?? current.type}
             />
@@ -89,9 +97,7 @@ export default function PainelPage() {
 
       {/* Leitores de tela anunciam cada chamada nova, mesmo com o som desligado. */}
       <p className="sr-only" aria-live="polite">
-        {current && view === 'board'
-          ? `Senha ${splitTicketNumber(current.number).code}, guichê ${formatDesk(current.desk)}`
-          : ''}
+        {current && view === 'board' ? spokenCall(current) : ''}
       </p>
 
       <footer className="painel__footer">

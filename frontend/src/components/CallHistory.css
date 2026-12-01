@@ -56,10 +56,26 @@
 
 .history__number {
   grid-area: number;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
   font-family: var(--font-mono);
   font-size: 1.6rem;
   font-weight: 700;
   line-height: 1.1;
+}
+
+.history__recall {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+  font-family: var(--font);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .history__time {

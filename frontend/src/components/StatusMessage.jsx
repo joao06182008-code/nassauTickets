@@ -7,6 +7,12 @@ const ICONS = {
       <path d="M24 6a18 18 0 0 1 18 18" />
     </svg>
   ),
+  waiting: (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="8" y="8" width="32" height="32" rx="6" />
+      <path d="M16 20h16M16 28h10" />
+    </svg>
+  ),
   closed: (
     <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="24" cy="24" r="19" />

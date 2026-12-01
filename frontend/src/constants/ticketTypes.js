@@ -29,6 +29,15 @@ export const SUCCESS_SCREEN_SECONDS = 20;
 // De quanto em quanto tempo o totem pergunta ao backend se o serviço está de pé.
 export const STATUS_POLL_MS = 30000;
 
+// Quantas chamadas anteriores aparecem no histórico do painel (além da atual).
+export const HISTORY_SIZE = 5;
+
+// De quanto em quanto tempo o painel busca novas chamadas no backend.
+export const CALLS_POLL_MS = 2000;
+
+// Quantas falhas seguidas são toleradas quando já há uma senha na tela.
+export const OFFLINE_AFTER_FAILURES = 3;
+
 export function getTicketType(code) {
   return TICKET_TYPES.find((type) => type.code === code);
 }

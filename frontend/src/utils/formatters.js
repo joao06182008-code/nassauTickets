@@ -1,10 +1,12 @@
+import { getTicketType } from '../constants/ticketTypes.js';
+
 // Funções pequenas de formatação usadas por mais de um componente.
 
 // O número da senha é YYMMDD-PPSQ (ex.: 261130-SG001).
 // Separa a parte do dia, que fica discreta, do código que o cliente procura.
 export function splitTicketNumber(number) {
-  const [day, code] = number.split('-');
-  return code ? { day, code } : { day: '', code: number };
+  const [day, code] = String(number ?? '').split('-');
+  return code ? { day, code } : { day: '', code: String(number ?? '') };
 }
 
 // Guichê sempre com dois dígitos: 2 -> "02".
@@ -17,11 +19,31 @@ export function formatTime(isoDate) {
   return new Date(isoDate).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 }
 
-// Texto falado pelo painel: "Senha S G 1, guichê 2".
+// Indica se a chamada atual é uma rechamada ("Chamar Novamente" / Última chamada).
+export function isRecallCall(call) {
+  if (!call) return false;
+  return Boolean(
+    call.isRecall ||
+    call.recall ||
+    call.status === 'CHAMADA_NOVAMENTE' ||
+    (typeof call.attempt === 'number' && call.attempt >= 2)
+  );
+}
+
+// Identificador único de cada evento de chamada (inclui horário para suportar rechamadas com o mesmo id).
+export function getCallKey(call) {
+  if (!call) return null;
+  return `${call.id}-${call.calledAt ?? ''}`;
+}
+
+// Texto falado pelo painel informando prioridade, senha e guichê.
 // As letras vão separadas para a voz não tentar ler "SG" como palavra.
 export function spokenCall(call) {
   const { code } = splitTicketNumber(call.number);
   const letters = code.replace(/\d+$/, '').split('').join(' ');
   const sequence = Number(code.match(/\d+$/)?.[0] ?? 0);
-  return `Senha ${letters} ${sequence}, guichê ${call.desk}`;
+  const typeLabel = getTicketType(call.type)?.label ?? call.type;
+  const prefix = isRecallCall(call) ? 'Última chamada! ' : '';
+
+  return `${prefix}Senha ${typeLabel}, ${letters} ${sequence}, guichê ${call.desk}`;
 }

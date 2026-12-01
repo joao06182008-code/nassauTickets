@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { spokenCall } from '../utils/formatters.js';
+import { getCallKey, spokenCall } from '../utils/formatters.js';
 
 // Toca um aviso sonoro e fala a senha quando chega uma chamada nova.
 //
@@ -14,7 +14,7 @@ export default function useAnnouncer(call, ready) {
   const [soundOn, setSoundOn] = useState(false);
   const audioRef = useRef(null);
   // undefined = ainda não sabemos qual era a chamada ao abrir o painel.
-  const lastIdRef = useRef(undefined);
+  const lastKeyRef = useRef(undefined);
   const speakTimer = useRef(null);
 
   // Ao sair da página, não deixa uma fala agendada para depois.
@@ -23,12 +23,12 @@ export default function useAnnouncer(call, ready) {
   useEffect(() => {
     if (!ready) return;
 
-    const id = call?.id ?? null;
-    if (id === lastIdRef.current) return;
+    const callKey = getCallKey(call);
+    if (callKey === lastKeyRef.current) return;
 
     // A chamada que já estava na tela quando o painel abriu não é anunciada.
-    const isFirstLoad = lastIdRef.current === undefined;
-    lastIdRef.current = id;
+    const isFirstLoad = lastKeyRef.current === undefined;
+    lastKeyRef.current = callKey;
 
     if (isFirstLoad || !call || !soundOn) return;
 
