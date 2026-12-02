@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import RestrictedHeader from '../components/RestrictedHeader.jsx';
 import StatusMessage from '../components/StatusMessage.jsx';
 import {
   callNextTicket,
@@ -110,17 +111,6 @@ export default function GuichePage({ auth, onNavigate }) {
     }
   }
 
-  function handleLogout() {
-    auth.logout();
-    onNavigate?.('/login');
-  }
-
-  function handleHomeClick(event) {
-    if (!onNavigate) return;
-    event.preventDefault();
-    onNavigate('/');
-  }
-
   if (auth.checking || !auth.user) {
     return (
       <div className="guiche-page">
@@ -136,26 +126,12 @@ export default function GuichePage({ auth, onNavigate }) {
 
   return (
     <div className="guiche-page">
-      <header className="guiche-page__header">
-        <div>
-          <a href="/" className="guiche-page__brand" onClick={handleHomeClick}>
-            nassauTickets
-          </a>
-          <p className="guiche-page__lab">Área do Atendente · Laboratório de Análises Clínicas</p>
-        </div>
-
-        <div className="guiche-page__user">
-          <div className="guiche-page__user-info">
-            <strong>{auth.user.name}</strong>
-            <span>
-              {auth.user.role === 'GESTOR' ? 'Gestor' : 'Atendente'} · Mat. {auth.user.registration}
-            </span>
-          </div>
-          <button type="button" className="guiche-page__logout" onClick={handleLogout}>
-            Sair
-          </button>
-        </div>
-      </header>
+      <RestrictedHeader
+        auth={auth}
+        currentPath="/guiche"
+        subtitle="Área do Atendente · Laboratório de Análises Clínicas"
+        onNavigate={onNavigate}
+      />
 
       <main className="guiche-page__main">
         <div className="guiche-page__container">

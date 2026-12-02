@@ -18,14 +18,6 @@ const PUBLIC_AREAS = [
   },
 ];
 
-const UPCOMING_AREAS = [
-  {
-    title: 'Cadastros e relatórios',
-    description: 'Gestão de atendentes, guichês, relatórios diários/mensais e auditoria.',
-    badge: 'Gestor (em breve)',
-  },
-];
-
 export default function HomePage({ auth, onNavigate }) {
   function handleLinkClick(event, path) {
     if (!onNavigate) return;
@@ -33,7 +25,13 @@ export default function HomePage({ auth, onNavigate }) {
     onNavigate(path);
   }
 
-  const restrictedPath = auth?.user ? '/guiche' : '/login';
+  const isLoggedIn = Boolean(auth?.user);
+  const isManager = auth?.user?.role === 'GESTOR';
+
+  const guichePath = isLoggedIn ? '/guiche' : '/login?next=/guiche';
+  const relatoriosPath = isLoggedIn ? '/relatorios' : '/login?next=/relatorios';
+  const cadastrosPath = isLoggedIn ? '/cadastros' : '/login?next=/cadastros';
+  const cadastrosLocked = isLoggedIn && !isManager;
 
   return (
     <div className="home">
@@ -82,30 +80,59 @@ export default function HomePage({ auth, onNavigate }) {
             <ul className="home__grid">
               <li>
                 <a
-                  href={restrictedPath}
+                  href={guichePath}
                   className="home-card home-card--sp"
-                  onClick={(event) => handleLinkClick(event, restrictedPath)}
+                  onClick={(event) => handleLinkClick(event, guichePath)}
                 >
                   <span className="home-card__badge">AA · Atendente e Gestor</span>
                   <strong className="home-card__title">
-                    {auth?.user ? 'Tela do guichê' : 'Login e guichê'}
+                    {isLoggedIn ? 'Tela do guichê' : 'Login e guichê'}
                   </strong>
                   <span className="home-card__desc">
-                    {auth?.user
+                    {isLoggedIn
                       ? `Conectado como ${auth.user.name}. Abrir operação do guichê.`
                       : 'Chamar próxima senha, rechamar e atender no guichê.'}
                   </span>
                 </a>
               </li>
-              {UPCOMING_AREAS.map((area) => (
-                <li key={area.title}>
+
+              <li>
+                {cadastrosLocked ? (
                   <div className="home-card home-card--disabled" aria-disabled="true">
-                    <span className="home-card__badge">{area.badge}</span>
-                    <strong className="home-card__title">{area.title}</strong>
-                    <span className="home-card__desc">{area.description}</span>
+                    <span className="home-card__badge">Somente gestor</span>
+                    <strong className="home-card__title">Cadastros</strong>
+                    <span className="home-card__desc">
+                      Disponível apenas para contas com perfil Gestor (você entrou como Atendente).
+                    </span>
                   </div>
-                </li>
-              ))}
+                ) : (
+                  <a
+                    href={cadastrosPath}
+                    className="home-card home-card--sp"
+                    onClick={(event) => handleLinkClick(event, cadastrosPath)}
+                  >
+                    <span className="home-card__badge">Somente gestor</span>
+                    <strong className="home-card__title">Cadastros</strong>
+                    <span className="home-card__desc">
+                      Gerenciar atendentes, guichês, tipos de senha e encerramento do expediente.
+                    </span>
+                  </a>
+                )}
+              </li>
+
+              <li>
+                <a
+                  href={relatoriosPath}
+                  className="home-card home-card--sp"
+                  onClick={(event) => handleLinkClick(event, relatoriosPath)}
+                >
+                  <span className="home-card__badge">Diário e mensal</span>
+                  <strong className="home-card__title">Relatórios</strong>
+                  <span className="home-card__desc">
+                    Consolidado por tipo, tempo médio (TMA/TME), detalhamento de senhas e auditoria.
+                  </span>
+                </a>
+              </li>
             </ul>
           </section>
         </div>

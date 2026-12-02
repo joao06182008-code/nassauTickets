@@ -1,34 +1,18 @@
 import { ApiError } from './ApiError.js';
 import { getStoredAuth, saveStoredAuth } from './httpClient.js';
-import { getMockDesks } from './mockStore.js';
+import {
+  findMockUserById,
+  findMockUserForLogin,
+  getMockDesks,
+} from './mockStore.js';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const DEMO_USERS = [
-  {
-    id: 1,
-    name: 'Atendente Guichê',
-    registration: '1001',
-    email: 'atendente@nassautickets.com',
-    role: 'ATENDENTE',
-  },
-  {
-    id: 2,
-    name: 'Gestor Laboratório',
-    registration: '1000',
-    email: 'gestor@nassautickets.com',
-    role: 'GESTOR',
-  },
-];
-
 export async function login({ identifier, password }) {
   await wait(250);
-  const cleanId = String(identifier ?? '').trim().toLowerCase();
-  const user = DEMO_USERS.find(
-    (item) => item.email === cleanId || item.registration === cleanId
-  );
+  const user = findMockUserForLogin(identifier, password);
 
-  if (!user || password !== '123456') {
+  if (!user) {
     throw new ApiError('INVALID_CREDENTIALS', {
       message: 'E-mail/matrícula ou senha inválidos.',
     });
@@ -45,8 +29,17 @@ export async function login({ identifier, password }) {
 
 export async function getSession() {
   const stored = getStoredAuth();
-  if (!stored?.token || !stored?.user) return null;
-  return { ...stored, desks: getMockDesks() };
+  if (!stored?.token || !stored?.user?.id) return null;
+
+  const user = findMockUserById(stored.user.id);
+  if (!user) {
+    saveStoredAuth(null);
+    return null;
+  }
+
+  const next = { ...stored, user, desks: getMockDesks() };
+  saveStoredAuth(next);
+  return next;
 }
 
 export function logout() {

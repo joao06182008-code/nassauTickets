@@ -6,6 +6,17 @@ export default function useAuth() {
   const [session, setSession] = useState(null);
   const [checking, setChecking] = useState(true);
 
+  const refreshSession = useCallback(async () => {
+    try {
+      const current = await getSession();
+      setSession(current);
+      return current;
+    } catch {
+      setSession(null);
+      return null;
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
 
@@ -44,5 +55,6 @@ export default function useAuth() {
     checking,
     login,
     logout,
+    refreshSession,
   };
 }

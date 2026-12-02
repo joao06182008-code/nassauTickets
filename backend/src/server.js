@@ -7,6 +7,8 @@ const pool = require('./config/db');
 const ticketRoutes = require('./routes/ticketRoutes');
 const authRoutes = require('./routes/authRoutes');
 const deskRoutes = require('./routes/deskRoutes');
+const adminRoutes = require('./routes/adminRoutes');
+const reportRoutes = require('./routes/reportRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -29,6 +31,8 @@ app.get('/api/health', async (req, res) => {
 // Rotas da aplicacao
 app.use('/api', ticketRoutes);
 app.use('/api', authRoutes);
+app.use('/api', adminRoutes);
+app.use('/api', reportRoutes);
 app.use('/api', deskRoutes);
 
 app.use((req, res) => {

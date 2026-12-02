@@ -2,6 +2,15 @@ import { useEffect, useState } from 'react';
 import { isMockAuth } from '../services/authApi.js';
 import './LoginPage.css';
 
+const ALLOWED_REDIRECTS = new Set(['/guiche', '/relatorios', '/cadastros']);
+
+function resolveNextPath(user) {
+  const rawNext = new URLSearchParams(window.location.search).get('next');
+  if (!rawNext || !ALLOWED_REDIRECTS.has(rawNext)) return '/guiche';
+  if (rawNext === '/cadastros' && user?.role !== 'GESTOR') return '/guiche';
+  return rawNext;
+}
+
 export default function LoginPage({ auth, onNavigate }) {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -10,7 +19,7 @@ export default function LoginPage({ auth, onNavigate }) {
 
   useEffect(() => {
     if (!auth.checking && auth.user) {
-      onNavigate?.('/guiche');
+      onNavigate?.(resolveNextPath(auth.user));
     }
   }, [auth.checking, auth.user, onNavigate]);
 
@@ -27,8 +36,8 @@ export default function LoginPage({ auth, onNavigate }) {
     setError('');
     setSubmitting(true);
     try {
-      await auth.login({ identifier, password });
-      onNavigate?.('/guiche');
+      const session = await auth.login({ identifier, password });
+      onNavigate?.(resolveNextPath(session?.user));
     } catch (err) {
       setError(err.message || 'Não foi possível entrar. Verifique seus dados.');
     } finally {
@@ -53,10 +62,10 @@ export default function LoginPage({ auth, onNavigate }) {
       <main className="login-page__main">
         <section className="login-card" aria-labelledby="login-title">
           <h1 id="login-title" className="login-card__title">
-            Acesso ao Guichê
+            Acesso Restrito
           </h1>
           <p className="login-card__lead">
-            Entre com sua matrícula ou e-mail para chamar e atender senhas.
+            Entre com sua matrícula ou e-mail para acessar o guichê, relatórios ou cadastros.
           </p>
 
           <form className="login-form" onSubmit={handleSubmit}>
