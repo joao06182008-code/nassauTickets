@@ -55,8 +55,13 @@ body {
   touch-action: manipulation;
 }
 
-.btn:active {
+.btn:active:not(:disabled) {
   transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 /* Visível apenas para leitores de tela (acessibilidade). */

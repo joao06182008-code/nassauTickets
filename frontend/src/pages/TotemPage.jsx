@@ -3,12 +3,14 @@ import TicketTypeButton from '../components/TicketTypeButton.jsx';
 import TicketCard from '../components/TicketCard.jsx';
 import StatusMessage from '../components/StatusMessage.jsx';
 import useCountdown from '../hooks/useCountdown.js';
+import useEmitCooldown from '../hooks/useEmitCooldown.js';
 import { emitTicket, getServiceStatus } from '../services/ticketsApi.js';
 import {
   TICKET_TYPES,
   OPENING_HOUR,
   CLOSING_HOUR,
   SUCCESS_SCREEN_SECONDS,
+  EMIT_COOLDOWN_SECONDS,
   STATUS_POLL_MS,
   getTicketType,
 } from '../constants/ticketTypes.js';
@@ -73,20 +75,25 @@ export default function TotemPage({ onNavigate }) {
 
   // Depois de alguns segundos, a senha some e o totem fica pronto para o próximo cliente.
   const secondsLeft = useCountdown(status === 'success', SUCCESS_SCREEN_SECONDS, backToStart);
+  const { secondsLeft: cooldownLeft, isCoolingDown, startCooldown } = useEmitCooldown();
 
   async function handleSelect(code) {
-    // Evita duas senhas por causa de um toque duplo.
-    if (submitting.current) return;
+    // Evita duas senhas por causa de um toque duplo ou spam durante o cooldown.
+    if (submitting.current || isCoolingDown) return;
     submitting.current = true;
     setStatus('loading');
 
     try {
       const issued = await emitTicket(code);
+      startCooldown(EMIT_COOLDOWN_SECONDS);
       setTicket(issued);
       setStatus('success');
     } catch (error) {
       if (error.code === 'CLOSED') {
         setService('closed');
+        setStatus('idle');
+      } else if (error.code === 'RATE_LIMITED') {
+        startCooldown(error.retryAfter ?? EMIT_COOLDOWN_SECONDS);
         setStatus('idle');
       } else {
         setStatus('error');
@@ -130,6 +137,11 @@ export default function TotemPage({ onNavigate }) {
                 Retire sua senha
               </h1>
               <p className="totem__lead">Toque no tipo de atendimento que você precisa.</p>
+              {isCoolingDown && (
+                <p className="totem__cooldown" role="status">
+                  Nova senha liberada em {cooldownLeft} s. Aguarde um instante para evitar duplicidade.
+                </p>
+              )}
               <ul className="totem__types">
                 {TICKET_TYPES.map((type) => (
                   <li key={type.code}>
@@ -137,6 +149,7 @@ export default function TotemPage({ onNavigate }) {
                       code={type.code}
                       label={type.label}
                       description={type.description}
+                      disabled={isCoolingDown}
                       onSelect={handleSelect}
                     />
                   </li>
@@ -158,8 +171,8 @@ export default function TotemPage({ onNavigate }) {
               <p className="totem__lead totem__lead--after">
                 Acompanhe a chamada no painel. Esta tela volta ao início em {secondsLeft} s.
               </p>
-              <button type="button" className="btn" onClick={backToStart}>
-                Retirar outra senha
+              <button type="button" className="btn" disabled={isCoolingDown} onClick={backToStart}>
+                {isCoolingDown ? `Nova senha em ${cooldownLeft} s` : 'Retirar outra senha'}
               </button>
             </>
           )}

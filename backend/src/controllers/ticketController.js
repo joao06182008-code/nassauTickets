@@ -1,117 +1,150 @@
+const { z } = require('zod');
 const pool = require('../config/db');
+const { getLocalDateParts, isWithinBusinessHours } = require('../utils/businessHours');
+
+const emitSchema = z.object({
+  type: z.enum(['SP', 'SG', 'SE']).optional(),
+  tipo_codigo: z.enum(['SP', 'SG', 'SE']).optional(),
+}).refine((data) => Boolean(data.type || data.tipo_codigo), {
+  message: 'O tipo da senha (SP, SG ou SE) é obrigatório.',
+});
+
+const getStatus = (req, res) => {
+  res.json({ open: isWithinBusinessHours() });
+};
 
 const emitirSenha = async (req, res) => {
-  const { tipo_codigo } = req.body;
-
-  if (!tipo_codigo) {
-    return res.status(400).json({ erro: 'O código do tipo de senha é obrigatório.' });
+  if (!isWithinBusinessHours()) {
+    return res.status(403).json({
+      erro: 'Atendimento fora do expediente (7h às 17h).',
+      code: 'CLOSED',
+    });
   }
 
+  const parsed = emitSchema.safeParse(req.body || {});
+  if (!parsed.success) {
+    return res.status(400).json({ erro: parsed.error.issues[0].message });
+  }
+
+  const tipoCodigo = parsed.data.type || parsed.data.tipo_codigo;
+  const { isoDate: hoje, shortDate } = getLocalDateParts();
   const connection = await pool.getConnection();
 
   try {
     await connection.beginTransaction();
 
-    // 1. Validar se o tipo de senha existe
     const [tipos] = await connection.query(
-      'SELECT * FROM tipos_senha WHERE codigo = ?',
-      [tipo_codigo]
+      'SELECT codigo FROM tipos_senha WHERE codigo = ?',
+      [tipoCodigo]
     );
-
     if (tipos.length === 0) {
-      await connection.release();
+      await connection.rollback();
       return res.status(404).json({ erro: 'Tipo de senha inválido.' });
     }
 
-    const hoje = new Date().toISOString().slice(0, 10);
-
-    // 2. Controlar a sequência diária 
-    const [colunas] = await connection.query('SHOW COLUMNS FROM sequenciais_diarios');
-    const colunaSeq = colunas.find(c => c.Field !== 'data_referencia' && c.Field !== 'tipo_codigo');
-    
-    if (!colunaSeq) throw new Error('Coluna de sequência não encontrada em sequenciais_diarios.');
-    const nomeColunaNum = colunaSeq.Field;
-
-    let [seqs] = await connection.query(
-      `SELECT ${nomeColunaNum} FROM sequenciais_diarios WHERE data_referencia = ? AND tipo_codigo = ? FOR UPDATE`,
-      [hoje, tipo_codigo]
+    const [seqs] = await connection.query(
+      'SELECT ultimo_numero FROM sequenciais_diarios WHERE data_referencia = ? AND tipo_codigo = ? FOR UPDATE',
+      [hoje, tipoCodigo]
     );
 
     let proximoNumero = 1;
     if (seqs.length > 0) {
-      proximoNumero = seqs[0][nomeColunaNum] + 1;
+      proximoNumero = Number(seqs[0].ultimo_numero) + 1;
       await connection.query(
-        `UPDATE sequenciais_diarios SET ${nomeColunaNum} = ? WHERE data_referencia = ? AND tipo_codigo = ?`,
-        [proximoNumero, hoje, tipo_codigo]
+        'UPDATE sequenciais_diarios SET ultimo_numero = ? WHERE data_referencia = ? AND tipo_codigo = ?',
+        [proximoNumero, hoje, tipoCodigo]
       );
     } else {
       await connection.query(
-        `INSERT INTO sequenciais_diarios (data_referencia, tipo_codigo, ${nomeColunaNum}) VALUES (?, ?, ?)`,
-        [hoje, tipo_codigo, proximoNumero]
+        'INSERT INTO sequenciais_diarios (data_referencia, tipo_codigo, ultimo_numero) VALUES (?, ?, ?)',
+        [hoje, tipoCodigo, proximoNumero]
       );
     }
 
-    // 3. Inserir na tabela senhas (SEM enviar o campo 'codigo', pois é gerado pelo MySQL!)
-    const [colunasSenhas] = await connection.query('SHOW COLUMNS FROM senhas');
-    const colNumSenha = colunasSenhas.find(c => 
-      (c.Field.includes('num') || c.Field.includes('seq')) && c.Field !== 'codigo'
+    const codigo = `${shortDate}-${tipoCodigo}${String(proximoNumero).padStart(3, '0')}`;
+
+    const [insertResult] = await connection.query(
+      `INSERT INTO senhas (codigo, tipo_codigo, data_referencia, sequencial, estado)
+       VALUES (?, ?, ?, ?, 'AGUARDANDO')`,
+      [codigo, tipoCodigo, hoje, proximoNumero]
     );
 
-    let resultadoInsercao;
-    // Se a tabela senhas tiver uma coluna numérica para guardar o sequencial, nós enviamos
-    if (colNumSenha) {
-      [resultadoInsercao] = await connection.query(
-        `INSERT INTO senhas (tipo_codigo, data_referencia, ${colNumSenha.Field}) VALUES (?, ?, ?)`,
-        [tipo_codigo, hoje, proximoNumero]
-      );
-    } else {
-      // Caso contrário, enviamos só o essencial
-      [resultadoInsercao] = await connection.query(
-        `INSERT INTO senhas (tipo_codigo, data_referencia) VALUES (?, ?)`,
-        [tipo_codigo, hoje]
-      );
-    }
+    const senhaId = insertResult.insertId;
+    await connection.query(
+      `INSERT INTO auditoria_chamadas (senha_id, evento) VALUES (?, 'EMISSAO')`,
+      [senhaId]
+    );
 
-    const senhaId = resultadoInsercao.insertId;
-
-    // 4. Recuperar o código final que o banco de dados gerou
-    const dataFormatada = hoje.replace(/-/g, '').slice(2);
-    const numeroFormatado = String(proximoNumero).padStart(3, '0');
-    let codigoFinal = `${dataFormatada}-${tipo_codigo}${numeroFormatado}`; // Previsão caso a busca falhe
-
-    // Tenta ir buscar o código real criado pelo MySQL
-    if (senhaId) {
-      const [senhaCriada] = await connection.query(
-        'SELECT codigo FROM senhas WHERE id = ?',
-        [senhaId]
-      );
-      if (senhaCriada.length > 0 && senhaCriada[0].codigo) {
-        codigoFinal = senhaCriada[0].codigo;
-      }
-    }
+    const [created] = await connection.query(
+      'SELECT id, codigo, tipo_codigo, estado, emitida_em FROM senhas WHERE id = ?',
+      [senhaId]
+    );
 
     await connection.commit();
-    connection.release();
 
+    const row = created[0];
     return res.status(201).json({
-      sucesso: true,
-      mensagem: 'Senha emitida com sucesso!',
-      dados: {
-        id: senhaId,
-        codigo: codigoFinal, // Aqui já devolvemos o código perfeitamente gerado!
-        tipo: tipo_codigo,
-        estado: 'EMITIDA'
-      }
+      id: row.id,
+      number: row.codigo,
+      type: row.tipo_codigo,
+      status: row.estado,
+      issuedAt: row.emitida_em,
     });
-
   } catch (error) {
     await connection.rollback();
-    connection.release();
     console.error('Erro ao emitir senha:', error);
-    return res.status(500).json({ erro: 'Erro interno ao emitir a senha.', detalhe: error.message });
+    return res.status(500).json({ erro: 'Erro interno ao emitir a senha.' });
+  } finally {
+    connection.release();
+  }
+};
+
+const getCalls = async (req, res) => {
+  const rawLimit = Number.parseInt(req.query.limit, 10);
+  const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(rawLimit, 1), 20) : 5;
+  const { isoDate: hoje } = getLocalDateParts();
+
+  try {
+    const [rows] = await pool.query(
+      `SELECT
+         a.id,
+         s.codigo AS number,
+         s.tipo_codigo AS type,
+         g.numero AS desk,
+         a.ocorrido_em AS calledAt,
+         a.evento AS status
+       FROM auditoria_chamadas a
+       INNER JOIN senhas s ON s.id = a.senha_id
+       LEFT JOIN guiches g ON g.id = a.guiche_id
+       WHERE s.data_referencia = ?
+         AND a.evento IN ('CHAMADA', 'CHAMADA_NOVAMENTE')
+       ORDER BY a.id DESC
+       LIMIT ?`,
+      [hoje, limit + 1]
+    );
+
+    const formatted = rows.map((row) => ({
+      id: row.id,
+      number: row.number,
+      type: row.type,
+      desk: row.desk ?? 1,
+      calledAt: row.calledAt,
+      status: row.status,
+      isRecall: row.status === 'CHAMADA_NOVAMENTE',
+    }));
+
+    return res.json({
+      current: formatted[0] ?? null,
+      history: formatted.slice(1, limit + 1),
+    });
+  } catch (error) {
+    console.error('Erro ao buscar chamadas:', error);
+    return res.status(500).json({ erro: 'Erro ao consultar chamadas.' });
   }
 };
 
 module.exports = {
-  emitirSenha
+  getStatus,
+  emitirSenha,
+  getCalls,
 };

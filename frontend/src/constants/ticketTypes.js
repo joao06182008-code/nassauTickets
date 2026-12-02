@@ -26,6 +26,9 @@ export const CLOSING_HOUR = 17;
 // Quanto tempo a senha fica na tela antes do totem voltar ao início.
 export const SUCCESS_SCREEN_SECONDS = 20;
 
+// Tempo mínimo de espera antes de o mesmo cliente/totem poder retirar outra senha.
+export const EMIT_COOLDOWN_SECONDS = 8;
+
 // De quanto em quanto tempo o totem pergunta ao backend se o serviço está de pé.
 export const STATUS_POLL_MS = 30000;
 

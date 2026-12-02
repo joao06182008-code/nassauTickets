@@ -5,7 +5,7 @@ const PUBLIC_AREAS = [
   {
     path: '/totem',
     title: 'Totem do cliente',
-    description: 'Emitir senha SP, SG ou SE sem login.',
+    description: 'Emitir senha SP, SG ou SE sem login (com trava anti-duplicidade).',
     badge: 'AC · Cliente',
     tone: 'se',
   },
@@ -20,23 +20,20 @@ const PUBLIC_AREAS = [
 
 const UPCOMING_AREAS = [
   {
-    title: 'Login e guichê',
-    description: 'Chamar próxima senha, rechamar e finalizar atendimento.',
-    badge: 'AA · Atendente',
-  },
-  {
     title: 'Cadastros e relatórios',
     description: 'Gestão de atendentes, guichês, relatórios diários/mensais e auditoria.',
-    badge: 'Gestor',
+    badge: 'Gestor (em breve)',
   },
 ];
 
-export default function HomePage({ onNavigate }) {
+export default function HomePage({ auth, onNavigate }) {
   function handleLinkClick(event, path) {
     if (!onNavigate) return;
     event.preventDefault();
     onNavigate(path);
   }
+
+  const restrictedPath = auth?.user ? '/guiche' : '/login';
 
   return (
     <div className="home">
@@ -80,9 +77,26 @@ export default function HomePage({ onNavigate }) {
 
           <section className="home__section" aria-labelledby="restricted-title">
             <h2 id="restricted-title" className="home__section-title">
-              Área restrita (próximas etapas do roadmap)
+              Área restrita, com login
             </h2>
             <ul className="home__grid">
+              <li>
+                <a
+                  href={restrictedPath}
+                  className="home-card home-card--sp"
+                  onClick={(event) => handleLinkClick(event, restrictedPath)}
+                >
+                  <span className="home-card__badge">AA · Atendente e Gestor</span>
+                  <strong className="home-card__title">
+                    {auth?.user ? 'Tela do guichê' : 'Login e guichê'}
+                  </strong>
+                  <span className="home-card__desc">
+                    {auth?.user
+                      ? `Conectado como ${auth.user.name}. Abrir operação do guichê.`
+                      : 'Chamar próxima senha, rechamar e atender no guichê.'}
+                  </span>
+                </a>
+              </li>
               {UPCOMING_AREAS.map((area) => (
                 <li key={area.title}>
                   <div className="home-card home-card--disabled" aria-disabled="true">

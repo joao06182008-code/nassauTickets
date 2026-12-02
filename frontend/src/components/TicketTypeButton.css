@@ -52,13 +52,18 @@
 }
 
 @media (hover: hover) {
-  .type-btn:hover {
+  .type-btn:hover:not(:disabled) {
     border-color: var(--tone);
   }
 }
 
-.type-btn:active {
+.type-btn:active:not(:disabled) {
   border-color: var(--tone);
   background: color-mix(in srgb, var(--tone) 8%, var(--surface));
   transform: scale(0.985);
+}
+
+.type-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }

@@ -5,27 +5,36 @@ require('dotenv').config();
 
 const pool = require('./config/db');
 const ticketRoutes = require('./routes/ticketRoutes');
+const authRoutes = require('./routes/authRoutes');
+const deskRoutes = require('./routes/deskRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
 
+app.set('trust proxy', 1);
 app.use(helmet());
 app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json());
 
-// Rota de saúde para testar se a API e a BD respondem
+// Rota de saude para testar se a API e o banco respondem
 app.get('/api/health', async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT 1 + 1 AS solution');
-    res.json({ status: 'ok', database: 'conectada', test: rows[0].solution });
+    res.json({ status: 'ok', database: pool.client, test: rows[0].solution });
   } catch (error) {
     res.status(500).json({ status: 'erro', message: error.message });
   }
 });
 
-// Registar as rotas da aplicação
+// Rotas da aplicacao
 app.use('/api', ticketRoutes);
+app.use('/api', authRoutes);
+app.use('/api', deskRoutes);
+
+app.use((req, res) => {
+  res.status(404).json({ erro: 'Rota não encontrada.' });
+});
 
 app.listen(PORT, () => {
-  console.log(`Servidor nassauTickets a correr na porta ${PORT}`);
+  console.log(`Servidor nassauTickets rodando na porta ${PORT}`);
 });

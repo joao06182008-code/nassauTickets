@@ -94,6 +94,7 @@
 
 .home-card--se { --tone: var(--se); }
 .home-card--sg { --tone: var(--sg); }
+.home-card--sp { --tone: var(--sp); }
 
 .home-card--disabled {
   --tone: var(--line);

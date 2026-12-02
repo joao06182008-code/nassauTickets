@@ -6,11 +6,12 @@ import './TicketTypeButton.css';
 //   label       -> nome do atendimento ("Prioritária")
 //   description -> explicação curta
 //   onSelect    -> função chamada com o código quando o cliente toca no botão
-export default function TicketTypeButton({ code, label, description, onSelect }) {
+export default function TicketTypeButton({ code, label, description, disabled = false, onSelect }) {
   return (
     <button
       type="button"
       className={`type-btn type-btn--${code.toLowerCase()}`}
+      disabled={disabled}
       onClick={() => onSelect(code)}
     >
       <span className="type-btn__cap" aria-hidden="true">
