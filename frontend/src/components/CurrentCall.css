@@ -1,0 +1,133 @@
+.current {
+  --tone: var(--ink);
+  overflow: hidden;
+  background: var(--surface);
+  border: 0.2rem solid var(--tone);
+  border-radius: calc(var(--radius) * 1.5);
+}
+
+.current--sp { --tone: var(--sp); }
+.current--sg { --tone: var(--sg); }
+.current--se { --tone: var(--se); }
+
+.current__band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 1.5rem;
+  background: var(--tone);
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.current__recall {
+  margin-left: auto;
+  padding: 0.15rem 0.75rem;
+  border-radius: 999px;
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.current__code {
+  padding: 0.05rem 0.5rem;
+  border: 2px solid rgb(255 255 255 / 0.7);
+  border-radius: 0.4rem;
+  font-size: 1.1rem;
+}
+
+.current__body {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+.current__caption {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.current__number {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(3.5rem, 11vw, 8rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.current__day {
+  margin: 0.5rem 0 0;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+}
+
+/* O guichê fica num bloco na cor da senha, para ser achado de relance. */
+.current__desk {
+  display: grid;
+  justify-items: center;
+  min-width: 9rem;
+  padding: 1rem 1.25rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--tone);
+  color: #fff;
+}
+
+.current__caption--desk {
+  color: rgb(255 255 255 / 0.85);
+}
+
+.current__desk-number {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Tela estreita (painel na vertical ou celular): guichê embaixo da senha. */
+@media (max-width: 40rem) {
+  .current__body {
+    grid-template-columns: 1fr;
+  }
+
+  .current__desk {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    align-items: center;
+    min-width: 0;
+    padding: 0.75rem 1.25rem;
+  }
+}
+
+/* Chamada nova: o cartão entra e pisca a borda algumas vezes para chamar a atenção.
+   Quem prefere menos movimento vê a troca sem animação. */
+@media (prefers-reduced-motion: no-preference) {
+  .current {
+    animation:
+      call-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both,
+      call-pulse 1s ease-out 0.45s 4;
+  }
+}
+
+@keyframes call-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes call-pulse {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tone) 55%, transparent); }
+  to { box-shadow: 0 0 0 1.25rem color-mix(in srgb, var(--tone) 0%, transparent); }
+}

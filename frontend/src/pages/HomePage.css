@@ -1,0 +1,124 @@
+.home {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+}
+
+.home__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: 1.25rem 1.5rem 1rem;
+  border-bottom: 2px solid var(--line);
+}
+
+.home__brand {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.home__lab,
+.home__hours {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+.home__main {
+  display: grid;
+  align-content: center;
+  padding: 2rem 1.5rem;
+}
+
+.home__container {
+  width: min(100%, 56rem);
+  margin-inline: auto;
+}
+
+.home__title {
+  margin: 0;
+  font-size: 2.2rem;
+  line-height: 1.1;
+}
+
+.home__lead {
+  margin: 0.45rem 0 0;
+  color: var(--ink-soft);
+  font-size: 1.15rem;
+}
+
+.home__section {
+  margin-top: 2rem;
+}
+
+.home__section-title {
+  margin: 0 0 0.85rem;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.home__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-card {
+  --tone: var(--ink);
+  display: grid;
+  gap: 0.4rem;
+  height: 100%;
+  padding: 1.25rem 1.4rem;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-left: 0.45rem solid var(--tone);
+  border-radius: var(--radius);
+  text-decoration: none;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.home-card:not(.home-card--disabled):hover {
+  border-color: var(--tone);
+  transform: translateY(-2px);
+}
+
+.home-card--se { --tone: var(--se); }
+.home-card--sg { --tone: var(--sg); }
+.home-card--sp { --tone: var(--sp); }
+
+.home-card--disabled {
+  --tone: var(--line);
+  opacity: 0.7;
+  cursor: default;
+}
+
+.home-card__badge {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--tone);
+}
+
+.home-card--disabled .home-card__badge {
+  color: var(--ink-soft);
+}
+
+.home-card__title {
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.home-card__desc {
+  color: var(--ink-soft);
+  font-size: 0.98rem;
+}

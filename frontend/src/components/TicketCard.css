@@ -1,0 +1,93 @@
+.printer {
+  width: min(100%, 28rem);
+  margin-top: 1.5rem;
+}
+
+.printer__slot {
+  position: relative;
+  z-index: 1;
+  height: 0.75rem;
+  margin: 0 -0.5rem;
+  border-radius: 0.375rem;
+  background: var(--ink);
+}
+
+/* A folha sai por baixo da fenda: tudo que passa do topo fica escondido. */
+.printer__paper {
+  overflow: hidden;
+  padding-bottom: 1.25rem;
+  filter: drop-shadow(0 0.4rem 0.6rem rgb(16 41 44 / 0.16));
+}
+
+.slip {
+  --tone: var(--ink);
+  --tooth: 1rem;
+  padding-bottom: calc(var(--tooth) / 2);
+  background: var(--surface);
+  /* Borda inferior em dentes, como um comprovante rasgado. */
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) / 2) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) calc(var(--tooth) / 2) repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) / 2) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) calc(var(--tooth) / 2) repeat-x;
+}
+
+.slip--sp { --tone: var(--sp); }
+.slip--sg { --tone: var(--sg); }
+.slip--se { --tone: var(--se); }
+
+.slip__band {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1.25rem;
+  background: var(--tone);
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.slip__code {
+  padding: 0.1rem 0.5rem;
+  border: 2px solid rgb(255 255 255 / 0.7);
+  border-radius: 0.4rem;
+  font-size: 1rem;
+}
+
+.slip__body {
+  padding: 1.5rem 1.25rem 1.25rem;
+}
+
+.slip__number {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(1.7rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.slip__day {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.slip__meta {
+  margin: 0.75rem 0 0;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+/* A senha "imprime" aos poucos. Quem prefere menos movimento a vê já pronta. */
+@media (prefers-reduced-motion: no-preference) {
+  .slip {
+    animation: print 1s steps(16, end) both;
+  }
+}
+
+@keyframes print {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
