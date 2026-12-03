@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" role="img" aria-labelledby="palTitle">
+  <title id="palTitle">Paleta de Cores Oficial nassauTickets</title>
+  <rect width="880" height="310" rx="20" fill="#e9f0ef"/>
+
+  <text x="28" y="40" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#10292c">
+    Paleta Cromática · Tokens CSS (global.css)
+  </text>
+
+  <!-- Linha 1: Superficies e Texto -->
+  <g transform="translate(28, 60)">
+    <g transform="translate(0, 0)">
+      <rect width="156" height="104" rx="12" fill="#e9f0ef" stroke="#10292c" stroke-width="2"/>
+      <text x="14" y="34" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#10292c">--bg</text>
+      <text x="14" y="58" font-family="ui-monospace, monospace" font-size="15" fill="#10292c">#E9F0EF</text>
+      <text x="14" y="84" font-family="system-ui, sans-serif" font-size="12" fill="#3f5a5d">Fundo clínico suave</text>
+    </g>
+    <g transform="translate(168, 0)">
+      <rect width="156" height="104" rx="12" fill="#ffffff" stroke="#c3d3d1" stroke-width="2"/>
+      <text x="14" y="34" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#10292c">--surface</text>
+      <text x="14" y="58" font-family="ui-monospace, monospace" font-size="15" fill="#10292c">#FFFFFF</text>
+      <text x="14" y="84" font-family="system-ui, sans-serif" font-size="12" fill="#3f5a5d">Cartões e painéis</text>
+    </g>
+    <g transform="translate(336, 0)">
+      <rect width="156" height="104" rx="12" fill="#10292c"/>
+      <text x="14" y="34" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#ffffff">--ink</text>
+      <text x="14" y="58" font-family="ui-monospace, monospace" font-size="15" fill="#ffffff">#10292c</text>
+      <text x="14" y="84" font-family="system-ui, sans-serif" font-size="12" fill="#c3d3d1">Texto primário (AAA)</text>
+    </g>
+    <g transform="translate(504, 0)">
+      <rect width="156" height="104" rx="12" fill="#3f5a5d"/>
+      <text x="14" y="34" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#ffffff">--ink-soft</text>
+      <text x="14" y="58" font-family="ui-monospace, monospace" font-size="15" fill="#ffffff">#3F5A5D</text>
+      <text x="14" y="84" font-family="system-ui, sans-serif" font-size="12" fill="#e9f0ef">Texto secundário</text>
+    </g>
+    <g transform="translate(672, 0)">
+      <rect width="152" height="104" rx="12" fill="#c3d3d1" stroke="#3f5a5d" stroke-width="1.5"/>
+      <text x="14" y="34" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#10292c">--line</text>
+      <text x="14" y="58" font-family="ui-monospace, monospace" font-size="15" fill="#10292c">#C3D3D1</text>
+      <text x="14" y="84" font-family="system-ui, sans-serif" font-size="12" fill="#10292c">Bordas e divisores</text>
+    </g>
+  </g>
+
+  <!-- Linha 2: Categorias de Senha e Alertas -->
+  <g transform="translate(28, 180)">
+    <g transform="translate(0, 0)">
+      <rect width="198" height="104" rx="12" fill="#5b3fb0"/>
+      <text x="14" y="34" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#ffffff">--sp · Prioritária</text>
+      <text x="14" y="58" font-family="ui-monospace, monospace" font-size="15" fill="#ffffff">#5B3FB0</text>
+      <text x="14" y="84" font-family="system-ui, sans-serif" font-size="12" fill="#e9f0ef">Tampa roxa (EDTA)</text>
+    </g>
+    <g transform="translate(210, 0)">
+      <rect width="198" height="104" rx="12" fill="#14724a"/>
+      <text x="14" y="34" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#ffffff">--se · Exames</text>
+      <text x="14" y="58" font-family="ui-monospace, monospace" font-size="15" fill="#ffffff">#14724A</text>
+      <text x="14" y="84" font-family="system-ui, sans-serif" font-size="12" fill="#e9f0ef">Tampa verde (Heparina)</text>
+    </g>
+    <g transform="translate(420, 0)">
+      <rect width="198" height="104" rx="12" fill="#1f63a8"/>
+      <text x="14" y="34" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#ffffff">--sg · Geral</text>
+      <text x="14" y="58" font-family="ui-monospace, monospace" font-size="15" fill="#ffffff">#1F63A8</text>
+      <text x="14" y="84" font-family="system-ui, sans-serif" font-size="12" fill="#e9f0ef">Tampa azul (Citrato)</text>
+    </g>
+    <g transform="translate(630, 0)">
+      <rect width="194" height="104" rx="12" fill="#a8261c"/>
+      <text x="14" y="34" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#ffffff">--danger · Alerta</text>
+      <text x="14" y="58" font-family="ui-monospace, monospace" font-size="15" fill="#ffffff">#A8261C</text>
+      <text x="14" y="84" font-family="system-ui, sans-serif" font-size="12" fill="#fef3c7">Erro / Não compareceu</text>
+    </g>
+  </g>
+</svg>

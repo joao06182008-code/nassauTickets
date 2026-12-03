@@ -785,7 +785,7 @@ Todas as rotas `/api/admin/*` exigem o perfil `GESTOR`. Regras de destaque:
 | Concorrência | A emissão usa transação com `SELECT ... FOR UPDATE` na sequência diária. A chamada da próxima senha usa `FOR UPDATE SKIP LOCKED`, e as mudanças de estado travam a linha da senha. No SQLite, o adaptador remove essas cláusulas e usa uma única conexão local com `BEGIN IMMEDIATE`, que serializa as gravações. Para validar o comportamento sob carga real, use o MySQL. |
 | Auditoria | A tabela `auditoria_chamadas` registra senha, atendente, guichê, tipo de evento e horário de cada etapa. A consulta é feita na tela de Relatórios. |
 | Desempenho | O painel consulta a API a cada 2 segundos, sem empilhar requisições quando o backend está lento. Os relatórios calculam o tempo médio de espera e de atendimento. |
-| LGPD | O cliente é anônimo: o totem não pede nem guarda dados pessoais. Dos usuários do sistema ficam apenas nome, matrícula, e-mail e o hash da senha. O tratamento desses dados será documentado em `docs/requirements/`. |
+| LGPD | O cliente é anônimo: o totem não pede nem guarda dados pessoais. Dos usuários do sistema ficam apenas nome, matrícula, e-mail e o hash da senha. O detalhamento completo está em [`docs/requirements/lgpd-e-acessibilidade.md`](docs/requirements/lgpd-e-acessibilidade.md). |
 | Acessibilidade | Fonte de alta legibilidade, botões grandes, contraste alto, foco visível, navegação por teclado, anúncio para leitores de tela, respeito à opção "reduzir movimento" e chamada por áudio e visual no painel. |
 
 ## Branches e fluxo de trabalho
@@ -852,7 +852,7 @@ As mensagens seguem o padrão `tipo: descrição curta`:
 - [x] Cadastros do gestor: atendentes e gestores, guichês e tipos de senha
 - [x] Relatórios diário e mensal, tempo médio de espera e de atendimento, auditoria, exportação em CSV e impressão
 - [x] Banco de dados com SQLite para desenvolvimento, MySQL 8.0 e script de inicialização
-- [ ] Artefatos de documentação em `docs/` (requisitos, MER, UML, mockups e identidade visual)
+- [x] Artefatos de documentação em `docs/` (requisitos, MER, UML, mockups e identidade visual)
 - [ ] Testes das regras de negócio, da API e das telas
 - [ ] Descarte automático das senhas pendentes ao fim do expediente (hoje acontece ao iniciar o dia seguinte ou pela ação do gestor)
 - [ ] Definir quem pode consultar os relatórios e aplicar a regra no backend (hoje, qualquer usuário autenticado)
@@ -862,19 +862,15 @@ As mensagens seguem o padrão `tipo: descrição curta`:
 
 ## Documentação
 
-Os artefatos do projeto ficam na pasta `docs/`:
+Os artefatos de engenharia de software estão organizados em [`docs/`](docs/README.md):
 
-| Pasta | Conteúdo |
+| Pasta | Artefatos principais |
 |---|---|
-| `docs/branding/` | Identidade visual do sistema |
-| `docs/mer/` | Modelo Entidade-Relacionamento |
-| `docs/mockups/` | Mockups e protótipos das telas |
-| `docs/models/uml/` | Diagramas UML |
-| `docs/requirements/` | Requisitos funcionais e não funcionais, regras de negócio e demais documentos de requisitos |
-
-As pastas já existem e serão preenchidas ao longo do projeto. Enquanto isso, o esquema do banco de dados está em `backend/database/schema.sql`.
-
-A documentação deve contemplar segurança, disponibilidade, auditoria, desempenho, concorrência, LGPD e acessibilidade.
+| [`docs/branding/`](docs/branding/identidade-visual.md) | Guia de identidade visual, paleta cromática com contraste WCAG, tipografia acessível e ativos vetoriais (`logo-nassautickets.svg`, `paleta-cores.svg`) |
+| [`docs/mer/`](docs/mer/mer.md) | Modelo Entidade-Relacionamento (`erDiagram`), dicionário de dados das 6 tabelas, índices e script DDL [`schema.sql`](docs/mer/schema.sql) |
+| [`docs/mockups/`](docs/mockups/prototipos-telas.md) | Fluxo de navegação e protótipos vetoriais do Totem, Painel de Chamadas, Guichê, Cadastros e Relatórios |
+| [`docs/models/`](docs/models/arquitetura.md) e [`docs/models/uml/`](docs/models/uml/01-casos-de-uso.md) | Arquitetura em camadas e diagramas UML: Casos de Uso, Classes, Sequência (concorrência `SKIP LOCKED`), Máquina de Estados e Atividades |
+| [`docs/requirements/`](docs/requirements/requisitos-funcionais.md) | Requisitos funcionais (`RF01`–`RF26`), [regras de negócio](docs/requirements/regras-de-negocio.md) (`RN01`–`RN13`), [requisitos não funcionais](docs/requirements/requisitos-nao-funcionais.md) (segurança, disponibilidade, auditoria, desempenho e concorrência) e [LGPD e acessibilidade](docs/requirements/lgpd-e-acessibilidade.md) |
 
                     
 ## Licença

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" role="img" aria-labelledby="m1Title">
+  <title id="m1Title">Mockup Totem do Cliente - Seleção e Comprovante</title>
+  <rect width="920" height="420" rx="18" fill="#dfe8e7"/>
+
+  <!-- Tela 1: Escolha do Tipo -->
+  <g transform="translate(20, 20)">
+    <rect width="430" height="380" rx="14" fill="#e9f0ef" stroke="#10292c" stroke-width="2"/>
+    <rect width="430" height="52" rx="14" fill="#ffffff"/>
+    <line x1="0" y1="52" x2="430" y2="52" stroke="#c3d3d1" stroke-width="2"/>
+    <text x="20" y="31" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#10292c">nassauTickets · Totem</text>
+    <text x="310" y="31" font-family="ui-monospace, monospace" font-size="13" fill="#3f5a5d">7h às 17h</text>
+
+    <text x="24" y="84" font-family="system-ui, sans-serif" font-size="20" font-weight="800" fill="#10292c">Retire sua senha</text>
+    <text x="24" y="104" font-family="system-ui, sans-serif" font-size="12" fill="#3f5a5d">Toque na opção desejada (atendimento anônimo)</text>
+
+    <!-- Botao SP -->
+    <g transform="translate(24, 120)">
+      <rect width="382" height="72" rx="12" fill="#ffffff" stroke="#c3d3d1" stroke-width="2"/>
+      <rect width="12" height="72" rx="6" fill="#5b3fb0"/>
+      <text x="26" y="30" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#5b3fb0">SP · Prioritária</text>
+      <text x="26" y="52" font-family="system-ui, sans-serif" font-size="12" fill="#3f5a5d">Idosos, gestantes, PcD e casos previstos em lei</text>
+    </g>
+
+    <!-- Botao SG -->
+    <g transform="translate(24, 204)">
+      <rect width="382" height="72" rx="12" fill="#ffffff" stroke="#c3d3d1" stroke-width="2"/>
+      <rect width="12" height="72" rx="6" fill="#1f63a8"/>
+      <text x="26" y="30" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#1f63a8">SG · Geral</text>
+      <text x="26" y="52" font-family="system-ui, sans-serif" font-size="12" fill="#3f5a5d">Coleta e atendimento laboratorial geral</text>
+    </g>
+
+    <!-- Botao SE -->
+    <g transform="translate(24, 288)">
+      <rect width="382" height="72" rx="12" fill="#ffffff" stroke="#c3d3d1" stroke-width="2"/>
+      <rect width="12" height="72" rx="6" fill="#14724a"/>
+      <text x="26" y="30" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#14724a">SE · Retirada de exames</text>
+      <text x="26" y="52" font-family="system-ui, sans-serif" font-size="12" fill="#3f5a5d">Para buscar resultados de exames já realizados</text>
+    </g>
+  </g>
+
+  <!-- Tela 2: Comprovante Emitido -->
+  <g transform="translate(470, 20)">
+    <rect width="430" height="380" rx="14" fill="#e9f0ef" stroke="#10292c" stroke-width="2"/>
+    <rect width="430" height="52" rx="14" fill="#ffffff"/>
+    <line x1="0" y1="52" x2="430" y2="52" stroke="#c3d3d1" stroke-width="2"/>
+    <text x="20" y="31" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#10292c">Comprovante emitido</text>
+    <text x="335" y="31" font-family="ui-monospace, monospace" font-size="13" fill="#3f5a5d">09:42</text>
+
+    <g transform="translate(45, 78)">
+      <rect width="340" height="224" rx="16" fill="#ffffff" stroke="#5b3fb0" stroke-width="3"/>
+      <rect width="340" height="42" rx="13" fill="#5b3fb0"/>
+      <text x="170" y="27" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#ffffff">SP · Senha Prioritária</text>
+
+      <text x="170" y="74" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#3f5a5d">SUA SENHA</text>
+      <text x="170" y="132" text-anchor="middle" font-family="ui-monospace, monospace" font-size="52" font-weight="800" fill="#10292c">SP001</text>
+      <text x="170" y="162" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" fill="#3f5a5d">Código completo: 261202-SP001</text>
+      <text x="170" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#3f5a5d">Aguarde a chamada no painel da recepção</text>
+    </g>
+
+    <rect x="45" y="318" width="340" height="44" rx="12" fill="#10292c"/>
+    <text x="215" y="345" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Concluir (volta em 18s)</text>
+  </g>
+</svg>

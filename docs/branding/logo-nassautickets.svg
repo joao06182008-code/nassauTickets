@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" role="img" aria-labelledby="logoTitle logoDesc">
+  <title id="logoTitle">Logotipo nassauTickets</title>
+  <desc id="logoDesc">Marca visual do sistema nassauTickets inspirada nas tampas dos tubos de coleta laboratorial (roxo SP, verde SE e azul SG).</desc>
+  <rect width="640" height="160" rx="24" fill="#ffffff" stroke="#c3d3d1" stroke-width="3"/>
+
+  <!-- Simbolo: 3 tubos/cartoes de senha (SP, SE, SG) -->
+  <g transform="translate(36, 28)">
+    <!-- Tubo SP (Roxo EDTA) -->
+    <rect x="0" y="0" width="28" height="104" rx="14" fill="#e9f0ef" stroke="#10292c" stroke-width="2.5"/>
+    <rect x="0" y="0" width="28" height="32" rx="10" fill="#5b3fb0"/>
+    <text x="14" y="21" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#ffffff">SP</text>
+
+    <!-- Tubo SE (Verde Heparina) -->
+    <rect x="38" y="0" width="28" height="104" rx="14" fill="#e9f0ef" stroke="#10292c" stroke-width="2.5"/>
+    <rect x="38" y="0" width="28" height="32" rx="10" fill="#14724a"/>
+    <text x="52" y="21" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#ffffff">SE</text>
+
+    <!-- Tubo SG (Azul Citrato) -->
+    <rect x="76" y="0" width="28" height="104" rx="14" fill="#e9f0ef" stroke="#10292c" stroke-width="2.5"/>
+    <rect x="76" y="0" width="28" height="32" rx="10" fill="#1f63a8"/>
+    <text x="90" y="21" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#ffffff">SG</text>
+  </g>
+
+  <!-- Wordmark -->
+  <g transform="translate(168, 68)">
+    <text x="0" y="0" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="44" font-weight="800" fill="#10292c" letter-spacing="-0.5">
+      nassau<tspan fill="#1f63a8">Tickets</tspan>
+    </text>
+    <text x="2" y="34" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="600" fill="#3f5a5d">
+      Laboratório de Análises Clínicas · Controle de Atendimento
+    </text>
+  </g>
+</svg>
