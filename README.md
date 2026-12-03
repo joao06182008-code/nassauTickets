@@ -12,7 +12,10 @@
 ![SQLite](https://img.shields.io/badge/SQLite-padr%C3%A3o-003B57?logo=sqlite&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)
 
-https://github.com/user-attachments/assets/c0fb9405-76e6-41f7-8e9c-3b3d37c3c01a
+
+
+https://github.com/user-attachments/assets/1f8fa1e2-9113-4b67-b946-acc7a2dabf25
+
 
 > Sistema de Controle de Atendimento para um Laboratório de Análises Clínicas: o cliente retira uma senha no totem, acompanha a chamada em um painel e é atendido em um guichê. A gestão cadastra usuários e guichês e acompanha relatórios com auditoria.
 
