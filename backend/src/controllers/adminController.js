@@ -13,42 +13,62 @@ const {
   discardPendingTickets,
 } = require('../services/adminService');
 
-const createUserSchema = z.object({
-  name: z.string().trim().min(2, 'Informe o nome completo (mínimo 2 caracteres).').max(120),
-  registration: z.string().trim().min(2, 'Informe a matrícula.').max(30),
-  email: z.string().trim().email('Informe um e-mail válido.').max(160),
-  password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres.').max(100),
-  role: z.enum(['ATENDENTE', 'GESTOR']).default('ATENDENTE'),
-});
+const strongPasswordSchema = z
+  .string()
+  .min(8, 'A senha deve ter pelo menos 8 caracteres.')
+  .max(100, 'A senha deve ter no máximo 100 caracteres.')
+  .refine((val) => /[A-Za-z]/.test(val) && /\d/.test(val), {
+    message: 'A senha deve conter pelo menos uma letra e um número.',
+  });
 
-const updateUserSchema = z.object({
-  name: z.string().trim().min(2, 'Informe o nome completo.').max(120).optional(),
-  registration: z.string().trim().min(2, 'Informe a matrícula.').max(30).optional(),
-  email: z.string().trim().email('Informe um e-mail válido.').max(160).optional(),
-  password: z.string().min(6, 'A nova senha deve ter pelo menos 6 caracteres.').max(100).optional().or(z.literal('')),
-  role: z.enum(['ATENDENTE', 'GESTOR']).optional(),
-  active: z.boolean().optional(),
-});
+const createUserSchema = z
+  .object({
+    name: z.string().trim().min(2, 'Informe o nome completo (mínimo 2 caracteres).').max(120),
+    registration: z.string().trim().min(2, 'Informe a matrícula.').max(30),
+    email: z.string().trim().email('Informe um e-mail válido.').max(160),
+    password: strongPasswordSchema,
+    role: z.enum(['ATENDENTE', 'GESTOR']).default('ATENDENTE'),
+  })
+  .strict();
 
-const statusSchema = z.object({
-  active: z.boolean(),
-});
+const updateUserSchema = z
+  .object({
+    name: z.string().trim().min(2, 'Informe o nome completo.').max(120).optional(),
+    registration: z.string().trim().min(2, 'Informe a matrícula.').max(30).optional(),
+    email: z.string().trim().email('Informe um e-mail válido.').max(160).optional(),
+    password: strongPasswordSchema.optional().or(z.literal('')),
+    role: z.enum(['ATENDENTE', 'GESTOR']).optional(),
+    active: z.boolean().optional(),
+  })
+  .strict();
 
-const createDeskSchema = z.object({
-  number: z.coerce.number().int().min(1, 'O número do guichê deve ser no mínimo 1.').max(99, 'Número máximo permitido: 99.'),
-  label: z.string().trim().min(2, 'Informe a descrição do guichê.').max(80),
-});
+const statusSchema = z
+  .object({
+    active: z.boolean(),
+  })
+  .strict();
 
-const updateDeskSchema = z.object({
-  number: z.coerce.number().int().min(1, 'O número do guichê deve ser no mínimo 1.').max(99).optional(),
-  label: z.string().trim().min(2, 'Informe a descrição do guichê.').max(80).optional(),
-  active: z.boolean().optional(),
-});
+const createDeskSchema = z
+  .object({
+    number: z.coerce.number().int().min(1, 'O número do guichê deve ser no mínimo 1.').max(99, 'Número máximo permitido: 99.'),
+    label: z.string().trim().min(2, 'Informe a descrição do guichê.').max(80),
+  })
+  .strict();
 
-const updateTicketTypeSchema = z.object({
-  label: z.string().trim().min(2, 'Informe o nome do tipo de senha.').max(60),
-  description: z.string().trim().min(4, 'Informe a descrição do tipo de senha.').max(255),
-});
+const updateDeskSchema = z
+  .object({
+    number: z.coerce.number().int().min(1, 'O número do guichê deve ser no mínimo 1.').max(99).optional(),
+    label: z.string().trim().min(2, 'Informe a descrição do guichê.').max(80).optional(),
+    active: z.boolean().optional(),
+  })
+  .strict();
+
+const updateTicketTypeSchema = z
+  .object({
+    label: z.string().trim().min(2, 'Informe o nome do tipo de senha.').max(60),
+    description: z.string().trim().min(4, 'Informe a descrição do tipo de senha.').max(255),
+  })
+  .strict();
 
 function handleError(res, error, fallbackMessage) {
   if (error instanceof DomainError) {
@@ -59,8 +79,9 @@ function handleError(res, error, fallbackMessage) {
 }
 
 function parsePositiveId(raw) {
-  const id = Number.parseInt(raw, 10);
-  return Number.isFinite(id) && id > 0 ? id : null;
+  if (typeof raw !== 'string' || !/^\d+$/.test(raw)) return null;
+  const id = Number(raw);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
 const getUsers = async (req, res) => {

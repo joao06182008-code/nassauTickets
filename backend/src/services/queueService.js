@@ -227,7 +227,7 @@ async function transitionTicket(pool, { ticketId, attendantId, action }) {
     }
 
     const current = rows[0];
-    if (current.atendente_id !== attendantId) {
+    if (Number(current.atendente_id) !== Number(attendantId)) {
       throw new DomainError(403, 'FORBIDDEN', 'Esta senha está vinculada a outro atendente.');
     }
 

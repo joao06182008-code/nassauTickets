@@ -2,12 +2,15 @@ const { z } = require('zod');
 const pool = require('../config/db');
 const { getLocalDateParts, isWithinBusinessHours } = require('../utils/businessHours');
 
-const emitSchema = z.object({
-  type: z.enum(['SP', 'SG', 'SE']).optional(),
-  tipo_codigo: z.enum(['SP', 'SG', 'SE']).optional(),
-}).refine((data) => Boolean(data.type || data.tipo_codigo), {
-  message: 'O tipo da senha (SP, SG ou SE) é obrigatório.',
-});
+const emitSchema = z
+  .object({
+    type: z.enum(['SP', 'SG', 'SE']).optional(),
+    tipo_codigo: z.enum(['SP', 'SG', 'SE']).optional(),
+  })
+  .strict()
+  .refine((data) => Boolean(data.type || data.tipo_codigo), {
+    message: 'O tipo da senha (SP, SG ou SE) é obrigatório.',
+  });
 
 const getStatus = (req, res) => {
   res.json({ open: isWithinBusinessHours() });

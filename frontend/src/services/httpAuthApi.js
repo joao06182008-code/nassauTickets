@@ -28,5 +28,10 @@ export async function getSession() {
 }
 
 export function logout() {
+  const stored = getStoredAuth();
+  if (stored?.token) {
+    // Revoga o token no servidor (best-effort) antes de limpar a sessao local.
+    requestJson('/auth/logout', { method: 'POST', auth: true }).catch(() => {});
+  }
   saveStoredAuth(null);
 }

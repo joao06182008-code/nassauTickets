@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { authenticate } = require('../middlewares/auth');
+const { authenticate, requireRole } = require('../middlewares/auth');
 const {
   getState,
   callNext,
@@ -10,7 +10,7 @@ const {
   noShow,
 } = require('../controllers/deskController');
 
-router.use(authenticate);
+router.use('/desk', authenticate, requireRole('ATENDENTE', 'GESTOR'));
 
 router.get('/desk/state', getState);
 router.post('/desk/call-next', callNext);

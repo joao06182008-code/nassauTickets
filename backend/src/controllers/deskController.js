@@ -7,9 +7,11 @@ const {
   transitionTicket,
 } = require('../services/queueService');
 
-const callNextSchema = z.object({
-  deskId: z.coerce.number().int().positive('Selecione um guichê válido.'),
-});
+const callNextSchema = z
+  .object({
+    deskId: z.coerce.number().int().positive('Selecione um guichê válido.'),
+  })
+  .strict();
 
 function handleControllerError(res, error, fallbackMessage) {
   if (error instanceof DomainError) {
@@ -48,8 +50,9 @@ const callNext = async (req, res) => {
 
 function createTransitionHandler(action, fallbackMessage) {
   return async (req, res) => {
-    const ticketId = Number.parseInt(req.params.id, 10);
-    if (!Number.isFinite(ticketId) || ticketId <= 0) {
+    const rawId = req.params.id;
+    const ticketId = typeof rawId === 'string' && /^\d+$/.test(rawId) ? Number(rawId) : null;
+    if (!ticketId || !Number.isSafeInteger(ticketId) || ticketId <= 0) {
       return res.status(400).json({ erro: 'ID da senha inválido.' });
     }
 

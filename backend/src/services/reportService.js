@@ -49,6 +49,15 @@ function resolvePeriod({ mode, date, month }) {
     if (!ISO_DATE_RE.test(targetDate)) {
       throw new DomainError(400, 'INVALID_DATE', 'Data inválida. Use o formato YYYY-MM-DD.');
     }
+    const [yearStr, monthStr, dayStr] = targetDate.split('-');
+    const parsedDate = new Date(Date.UTC(Number(yearStr), Number(monthStr) - 1, Number(dayStr)));
+    if (
+      parsedDate.getUTCFullYear() !== Number(yearStr) ||
+      parsedDate.getUTCMonth() + 1 !== Number(monthStr) ||
+      parsedDate.getUTCDate() !== Number(dayStr)
+    ) {
+      throw new DomainError(400, 'INVALID_DATE', 'Data inexistente no calendário.');
+    }
     return {
       mode: 'daily',
       reference: targetDate,
@@ -346,7 +355,8 @@ async function getPeriodReport(db = pool, { mode, date, month, type, status } = 
      LEFT JOIN guiches g ON g.id = s.guiche_id
      LEFT JOIN usuarios u ON u.id = s.atendente_id
      WHERE s.data_referencia >= ? AND s.data_referencia <= ?
-     ORDER BY s.id DESC`,
+     ORDER BY s.id DESC
+     LIMIT 5000`,
     [period.startDate, period.endDate]
   );
 

@@ -42,7 +42,11 @@ function getTodayIso() {
 }
 
 function escapeCsvCell(value) {
-  const str = String(value ?? '');
+  let str = String(value ?? '');
+  // Neutraliza CSV Formula Injection (DDE / Excel) quando o valor inicia com caracteres de formula.
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
   return `"${str.replace(/"/g, '""')}"`;
 }
 

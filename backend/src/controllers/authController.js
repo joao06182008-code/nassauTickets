@@ -1,13 +1,16 @@
+const crypto = require('node:crypto');
 const jwt = require('jsonwebtoken');
 const { z } = require('zod');
 const pool = require('../config/db');
-const { getJwtSecret } = require('../middlewares/auth');
-const { verifyPassword } = require('../utils/password');
+const { JWT_ALGORITHM, getJwtSecret, revokeToken } = require('../middlewares/auth');
+const { DUMMY_PASSWORD_HASH, MAX_PASSWORD_LENGTH, verifyPassword } = require('../utils/password');
 
-const loginSchema = z.object({
-  identifier: z.string().trim().min(1, 'Informe seu e-mail ou matrícula.'),
-  password: z.string().min(1, 'Informe sua senha.'),
-});
+const loginSchema = z
+  .object({
+    identifier: z.string().trim().min(1, 'Informe seu e-mail ou matrícula.').max(160),
+    password: z.string().min(1, 'Informe sua senha.').max(MAX_PASSWORD_LENGTH),
+  })
+  .strict();
 
 async function fetchActiveDesks() {
   const [rows] = await pool.query(
@@ -28,17 +31,20 @@ const login = async (req, res) => {
   }
 
   const { identifier, password } = parsed.data;
+  const normalizedEmail = identifier.toLowerCase();
 
   try {
     const [users] = await pool.query(
       `SELECT id, nome, matricula, email, senha_hash, perfil, ativo
        FROM usuarios
-       WHERE (email = ? OR matricula = ?) AND ativo = 1
+       WHERE (LOWER(email) = ? OR matricula = ?) AND ativo = 1
        LIMIT 1`,
-      [identifier, identifier]
+      [normalizedEmail, identifier]
     );
 
     if (users.length === 0) {
+      // Executa verificacao ficticia para reduzir vazamento de tempo (enumeracao de usuarios).
+      verifyPassword(password, DUMMY_PASSWORD_HASH);
       return res.status(401).json({ erro: 'Credenciais inválidas.', code: 'INVALID_CREDENTIALS' });
     }
 
@@ -54,9 +60,13 @@ const login = async (req, res) => {
         nome: user.nome,
         matricula: user.matricula,
         perfil: user.perfil,
+        jti: crypto.randomUUID(),
       },
       getJwtSecret(),
-      { expiresIn: process.env.JWT_EXPIRES_IN || '8h' }
+      {
+        algorithm: JWT_ALGORITHM,
+        expiresIn: process.env.JWT_EXPIRES_IN || '8h',
+      }
     );
 
     const desks = await fetchActiveDesks();
@@ -76,6 +86,13 @@ const login = async (req, res) => {
     console.error('Erro ao realizar login:', error);
     return res.status(500).json({ erro: 'Erro interno ao autenticar.' });
   }
+};
+
+const logout = (req, res) => {
+  if (req.user?.tokenJti) {
+    revokeToken(req.user.tokenJti, req.user.tokenExp);
+  }
+  return res.status(204).send();
 };
 
 const me = async (req, res) => {
@@ -119,6 +136,7 @@ const listDesks = async (req, res) => {
 
 module.exports = {
   login,
+  logout,
   me,
   listDesks,
 };
